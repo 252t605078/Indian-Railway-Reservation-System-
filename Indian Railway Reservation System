@@ -1,0 +1,137 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 5
+
+struct Train {
+    int train_no;
+    char name[30];
+    int seats;
+};
+
+struct Booking {
+    char passenger[30];
+    int train_no;
+};
+
+struct Train trains[3] = {
+    {101, "Express 1", 5},
+    {102, "Express 2", 5},
+    {103, "Superfast 1", 5}
+};
+
+struct Booking bookings[MAX];
+int booking_count = 0;
+
+void show_trains() {
+    printf("\nAvailable Trains:\n");
+    for(int i = 0; i < 3; i++) {
+        printf("Train No: %d, Name: %s, Seats: %d\n",
+               trains[i].train_no, trains[i].name, trains[i].seats);
+    }
+}
+
+void book_ticket() {
+    char name[30];
+    int train_no, found = 0;
+
+    printf("Enter passenger name: ");
+    scanf("%s", name);
+    printf("Enter train number: ");
+    scanf("%d", &train_no);
+
+    for(int i = 0; i < 3; i++) {
+        if(trains[i].train_no == train_no) {
+            found = 1;
+            if(trains[i].seats > 0) {
+                trains[i].seats--;
+                strcpy(bookings[booking_count].passenger, name);
+                bookings[booking_count].train_no = train_no;
+                booking_count++;
+                printf("✅ Ticket booked successfully!\n");
+            } else {
+                printf("❌ No seats available!\n");
+            }
+        }
+    }
+
+    if(!found) {
+        printf("❌ Invalid train number!\n");
+    }
+}
+
+void cancel_ticket() {
+    char name[30];
+    int found = 0;
+
+    printf("Enter passenger name to cancel: ");
+    scanf("%s", name);
+
+    for(int i = 0; i < booking_count; i++) {
+        if(strcmp(bookings[i].passenger, name) == 0) {
+            int train_no = bookings[i].train_no;
+
+            // Increase seat count
+            for(int j = 0; j < 3; j++) {
+                if(trains[j].train_no == train_no) {
+                    trains[j].seats++;
+                }
+            }
+
+            // Remove booking
+            for(int j = i; j < booking_count - 1; j++) {
+                bookings[j] = bookings[j + 1];
+            }
+
+            booking_count--;
+            found = 1;
+            printf("✅ Ticket cancelled successfully!\n");
+            break;
+        }
+    }
+
+    if(!found) {
+        printf("❌ No booking found!\n");
+    }
+}
+
+void view_bookings() {
+    printf("\nBooking Details:\n");
+
+    if(booking_count == 0) {
+        printf("No bookings yet.\n");
+        return;
+    }
+
+    for(int i = 0; i < booking_count; i++) {
+        printf("Passenger: %s, Train No: %d\n",
+               bookings[i].passenger, bookings[i].train_no);
+    }
+}
+
+int main() {
+    int choice;
+
+    while(1) {
+        printf("\n===== Indian Railway Reservation System =====\n");
+        printf("1. Show Trains\n");
+        printf("2. Book Ticket\n");
+        printf("3. Cancel Ticket\n");
+        printf("4. View Bookings\n");
+        printf("5. Exit\n");
+
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch(choice) {
+            case 1: show_trains(); break;
+            case 2: book_ticket(); break;
+            case 3: cancel_ticket(); break;
+            case 4: view_bookings(); break;
+            case 5: printf("Thank you!\n"); return 0;
+            default: printf("Invalid choice!\n");
+        }
+    }
+
+    return 0;
+}
